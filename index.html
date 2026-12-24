@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yithian · Merry Christmas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=Great+Vibes&family=Noto+Sans+SC:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="scene-container"></div>
+
+    <!-- Top-Left Festive Header -->
+    <header class="hero-header">
+      <div class="brand-line">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span class="brand-name">Yithian</span>
+      </div>
+      <h1 class="main-title">Merry Christmas</h1>
+
+      <div class="countdown" aria-label="圣诞倒计时">
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-days">00</span>
+          <span class="cd-label">DAYS</span>
+        </div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-hours">00</span>
+          <span class="cd-label">HRS</span>
+        </div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-mins">00</span>
+          <span class="cd-label">MIN</span>
+        </div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-secs">00</span>
+          <span class="cd-label">SEC</span>
+        </div>
+      </div>
+
+      <div class="greeting-wrap">
+        <span class="greeting-text" id="greeting-text">愿你平安喜乐，圣诞快乐！</span>
+      </div>
+    </header>
+
+    <!-- Top-Right Compact Webcam PiP (visible when hand tracking is enabled) -->
+    <div class="gesture-pip hidden" id="gesture-pip">
+      <video id="gesture-video" playsinline muted></video>
+      <canvas id="gesture-canvas" width="200" height="150"></canvas>
+      <span class="pip-label" id="pip-label">等待识别手势</span>
+    </div>
+
+    <!-- Right-Side Floating Vertical Controls -->
+    <nav class="control-rail" aria-label="控制面板">
+      <button class="rail-btn" id="btn-music" title="播放 / 暂停圣诞音乐盒">
+        <span class="rail-circle">
+          <svg id="icon-music-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+        </span>
+        <span class="rail-label">音乐</span>
+      </button>
+
+      <button class="rail-btn" id="btn-photos" title="上传或管理相册照片">
+        <span class="rail-circle">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="m21 15-5-5L5 21" />
+          </svg>
+        </span>
+        <span class="rail-label">相册</span>
+      </button>
+
+      <button class="rail-btn" id="btn-gesture" title="开启 / 关闭摄像头手势控制">
+        <span class="rail-circle">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-4 0v4" />
+            <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+            <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+          </svg>
+        </span>
+        <span class="rail-label">手势</span>
+      </button>
+
+      <button class="rail-btn" id="btn-scatter" title="切换聚合圣诞树 / 星云散开">
+        <span class="rail-circle">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v3" />
+            <path d="M12 18v3" />
+            <path d="M3 12h3" />
+            <path d="M18 12h3" />
+            <path d="m5.6 5.6 2.1 2.1" />
+            <path d="m16.3 16.3 2.1 2.1" />
+            <path d="m5.6 18.4 2.1-2.1" />
+            <path d="m16.3 7.7 2.1-2.1" />
+            <circle cx="12" cy="12" r="2.5" />
+          </svg>
+        </span>
+        <span class="rail-label" id="label-scatter">散开</span>
+      </button>
+
+      <button class="rail-btn" id="btn-focus" title="切换查看下一张漂浮照片">
+        <span class="rail-circle">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6" />
+            <path d="M9 21H3v-6" />
+            <path d="M21 3l-7 7" />
+            <path d="M3 21l7-7" />
+          </svg>
+        </span>
+        <span class="rail-label">照片</span>
+      </button>
+    </nav>
+
+    <!-- Slide-Out Glass Drawer for Photos & Custom Audio -->
+    <aside class="drawer hidden" id="photo-drawer">
+      <div class="drawer-header">
+        <span>相册</span>
+        <button class="icon-mini-btn" id="btn-close-drawer" aria-label="关闭">✕</button>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-grid" id="photo-thumbs"></div>
+        <div class="drawer-actions">
+          <label class="drawer-btn primary">
+            上传照片
+            <input type="file" id="input-photos" accept="image/*" multiple hidden />
+          </label>
+        </div>
+        <p class="drawer-tip">点击任意缩略图即可聚焦放大，或直接点击 3D 场景中的漂浮相框。</p>
+      </div>
+    </aside>
+
+    <!-- Bottom-Left Gesture & Control Hints -->
+    <footer class="hint-bar">
+      <span><i class="dot gold"></i>握拳聚合</span>
+      <span class="hint-div">·</span>
+      <span><i class="dot cyan"></i>张开散开</span>
+      <span class="hint-div">·</span>
+      <span><i class="dot white"></i>捏合看照片</span>
+      <span class="hint-div hide-sm">·</span>
+      <span class="hide-sm">拖拽旋转 · 双击切换</span>
+    </footer>
+
+    <!-- Bottom-Right Live Mode Status Badge -->
+    <div class="status-group">
+      <div class="status-pill" id="status-pill">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">聚合圣诞树</span>
+      </div>
+      <button class="reset-btn" id="btn-reset" title="重置视角" aria-label="重置视角">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Subtle Floating Toast Notification -->
+    <div class="toast hidden" id="toast"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
