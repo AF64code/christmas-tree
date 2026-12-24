@@ -20,11 +20,14 @@ html,
 body {
   width: 100%;
   height: 100%;
+  min-height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #030712;
   color: var(--text-main);
   font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
   user-select: none;
 }
 
@@ -32,8 +35,11 @@ body {
   position: fixed;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
 }
 
 #scene-container:active {
@@ -243,6 +249,8 @@ body {
   color: var(--text-soft);
   cursor: pointer;
   transition: transform 0.2s ease, color 0.2s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .rail-btn:hover {
@@ -254,8 +262,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
@@ -303,6 +311,10 @@ body {
   backdrop-filter: blur(18px);
   box-shadow: 0 16px 46px rgba(0, 0, 0, 0.52);
   padding: 16px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .drawer-header {
@@ -506,13 +518,70 @@ body {
 }
 
 @media (max-width: 680px) {
-  .hero-header { top: 18px; left: 18px; }
-  .control-rail { right: 14px; gap: 10px; }
-  .rail-circle { width: 38px; height: 38px; }
-  .hint-bar { left: 14px; bottom: 14px; padding: 6px 11px; font-size: 10.5px; }
+  .hero-header {
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    max-width: 76vw;
+  }
+  .control-rail {
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    gap: 9px;
+  }
+  .rail-circle { width: 44px; height: 44px; }
+  .hint-bar {
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 11px;
+    font-size: 10.5px;
+  }
   .hide-sm { display: none; }
-  .status-group { right: 14px; bottom: 14px; }
-  .drawer { right: 64px; width: 228px; }
-  .gesture-pip { width: 132px; top: 14px; right: 14px; }
+  .status-group {
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .drawer {
+    top: 50%;
+    right: auto;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(300px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  }
+  .gesture-pip {
+    top: auto;
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+    width: 132px;
+  }
   .gesture-pip video, .gesture-pip canvas { height: 92px; }
+}
+
+@media (max-width: 900px) and (max-height: 500px) {
+  .hero-header {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
+  }
+  .main-title {
+    font-size: clamp(30px, 4vw, 40px);
+    margin-bottom: 4px;
+  }
+  .countdown { margin-bottom: 0; }
+  .greeting-wrap,
+  .hint-bar { display: none; }
+  .control-rail {
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    gap: 4px;
+  }
+  .rail-circle { width: 40px; height: 40px; }
+  .gesture-pip {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(60px + env(safe-area-inset-right, 0px));
+    bottom: auto;
+    width: 110px;
+  }
+  .gesture-pip video,
+  .gesture-pip canvas { height: 74px; }
+}
+
+@media (max-width: 420px) {
+  .hint-bar { display: none; }
 }

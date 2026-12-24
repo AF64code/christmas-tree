@@ -117,7 +117,7 @@ const sceneCtrl = createAuroraNoelScene(container, DEFAULT_PHOTOS, {
   },
 });
 
-// 4. Music Box Audio (auto-starts 3 seconds after opening the website!)
+// 4. Music Box Audio
 const musicBox = createMusicBox();
 let userToggledMusic = false;
 let pendingUnlockCleanup = null;
@@ -146,7 +146,7 @@ function attachUnlockListeners() {
   };
 }
 
-const autoMusicTimer = window.setTimeout(async () => {
+async function startMusicAutomatically() {
   if (userToggledMusic) return;
   const res = await musicBox.start();
   if (res.playing) {
@@ -155,13 +155,13 @@ const autoMusicTimer = window.setTimeout(async () => {
   } else {
     // Browser autoplay policy blocked audio before first gesture — unlock smoothly on first interaction
     attachUnlockListeners();
-    showToast('♪ 音乐已就绪，点击任意位置自动播放', 3600);
+    showToast('浏览器限制了自动播放，点击任意位置开始音乐', 3600);
   }
-}, 3000);
+}
+startMusicAutomatically();
 
 btnMusic.addEventListener('click', async () => {
   userToggledMusic = true;
-  clearTimeout(autoMusicTimer);
   clearUnlockListeners();
   const isPlaying = await musicBox.toggle();
   btnMusic.classList.toggle('active-gold', isPlaying);
@@ -296,7 +296,6 @@ btnGesture.addEventListener('click', async () => {
 
 // Cleanup
 window.addEventListener('beforeunload', () => {
-  clearTimeout(autoMusicTimer);
   clearUnlockListeners();
   handTracker.stop();
   musicBox.dispose();

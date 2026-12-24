@@ -18,6 +18,10 @@ import { createSnowParticles } from './snowParticles.js';
 export function createAuroraNoelScene(container, initialPhotoUrls = [], callbacks = {}) {
   const width = container.clientWidth || window.innerWidth;
   const height = container.clientHeight || window.innerHeight;
+  const getPixelRatio = () => Math.min(
+    window.devicePixelRatio || 1,
+    Math.min(window.innerWidth, window.innerHeight) < 680 ? 1.5 : 2
+  );
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2('#030816', 0.011);
@@ -30,7 +34,7 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
     powerPreference: 'high-performance',
     alpha: false,
   });
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelRatio = getPixelRatio();
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -78,6 +82,7 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
   scene.add(worldPivot);
 
   const tree = createChristmasTree(glowTex, sparkleTex, floorGlowTex);
+  tree.setPixelRatio(pixelRatio);
   worldPivot.add(tree.group);
 
   const gallery = createPhotoGallery(initialPhotoUrls, glowTex);
@@ -116,6 +121,9 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
   let dragMoved = false;
   let lastX = 0;
   let lastY = 0;
+  const touchPointers = new Map();
+  let pinchStartDistance = 0;
+  let pinchStartTargetDist = targetDist;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
 
@@ -168,6 +176,17 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
 
   // Mouse / Touch handlers
   function onPointerDown(e) {
+    if (e.pointerType === 'touch') {
+      touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touchPointers.size > 1) {
+        isDragging = false;
+        dragMoved = true;
+        const [first, second] = Array.from(touchPointers.values());
+        pinchStartDistance = Math.hypot(second.x - first.x, second.y - first.y);
+        pinchStartTargetDist = targetDist;
+        return;
+      }
+    }
     isDragging = true;
     dragMoved = false;
     lastX = e.clientX;
@@ -176,6 +195,22 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
   }
 
   function onPointerMove(e) {
+    if (e.pointerType === 'touch' && touchPointers.has(e.pointerId)) {
+      touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touchPointers.size > 1) {
+        const [first, second] = Array.from(touchPointers.values());
+        const distance = Math.hypot(second.x - first.x, second.y - first.y);
+        if (pinchStartDistance > 0 && distance > 0) {
+          targetDist = THREE.MathUtils.clamp(
+            pinchStartTargetDist * pinchStartDistance / distance,
+            11.5,
+            30.0
+          );
+        }
+        dragMoved = true;
+        return;
+      }
+    }
     if (!isDragging) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
@@ -187,6 +222,19 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
   }
 
   function onPointerUp(e) {
+    if (e.pointerType === 'touch') {
+      touchPointers.delete(e.pointerId);
+      if (touchPointers.size > 0) {
+        const [remainingPointer] = Array.from(touchPointers.values());
+        isDragging = true;
+        dragMoved = true;
+        lastX = remainingPointer.x;
+        lastY = remainingPointer.y;
+        pinchStartDistance = 0;
+        return;
+      }
+      pinchStartDistance = 0;
+    }
     if (!isDragging) return;
     isDragging = false;
     if (!dragMoved) {
@@ -211,6 +259,13 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
     }
   }
 
+  function onPointerCancel() {
+    touchPointers.clear();
+    isDragging = false;
+    dragMoved = true;
+    pinchStartDistance = 0;
+  }
+
   function onWheel(e) {
     e.preventDefault();
     targetDist = THREE.MathUtils.clamp(targetDist + e.deltaY * 0.012, 11.5, 30.0);
@@ -223,6 +278,7 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
   renderer.domElement.addEventListener('pointerdown', onPointerDown);
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerCancel);
   renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
   renderer.domElement.addEventListener('dblclick', onDoubleClick);
 
@@ -231,7 +287,7 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
     const h = container.clientHeight || window.innerHeight;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const pr = Math.min(window.devicePixelRatio || 1, 2);
+    const pr = getPixelRatio();
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h);
     composer.setSize(w, h);
@@ -239,6 +295,8 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
     tree.setPixelRatio(pr);
   }
   window.addEventListener('resize', onResize);
+  const visualViewport = window.visualViewport;
+  if (visualViewport) visualViewport.addEventListener('resize', onResize);
 
   // Animation loop
   let rafId = 0;
@@ -320,8 +378,10 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
     dispose() {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
+      if (visualViewport) visualViewport.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('wheel', onWheel);
       renderer.domElement.removeEventListener('dblclick', onDoubleClick);
