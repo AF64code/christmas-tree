@@ -28,10 +28,6 @@ const DEFAULT_PHOTOS = [
 
 // DOM references
 const container = document.getElementById('scene-container');
-const cdDays = document.getElementById('cd-days');
-const cdHours = document.getElementById('cd-hours');
-const cdMins = document.getElementById('cd-mins');
-const cdSecs = document.getElementById('cd-secs');
 
 const btnMusic = document.getElementById('btn-music');
 const btnPhotos = document.getElementById('btn-photos');
@@ -63,36 +59,7 @@ function showToast(msg, duration = 2600) {
   toastTimer = window.setTimeout(() => toastEl.classList.add('hidden'), duration);
 }
 
-// 1. Live Christmas Countdown
-function updateCountdown() {
-  const now = new Date();
-  let year = now.getFullYear();
-  let target = new Date(year, 11, 25, 0, 0, 0); // Dec 25
-  if (now.getTime() >= target.getTime()) {
-    // On Christmas Day itself, celebrate with 00:00:00; after Dec 25 count to next year
-    if (now.getMonth() === 11 && now.getDate() === 25) {
-      cdDays.textContent = '00';
-      cdHours.textContent = '00';
-      cdMins.textContent = '00';
-      cdSecs.textContent = '00';
-      return;
-    }
-    target = new Date(year + 1, 11, 25, 0, 0, 0);
-  }
-  const diff = Math.max(0, target.getTime() - now.getTime());
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  const s = Math.floor((diff % 60000) / 1000);
-  cdDays.textContent = String(d).padStart(2, '0');
-  cdHours.textContent = String(h).padStart(2, '0');
-  cdMins.textContent = String(m).padStart(2, '0');
-  cdSecs.textContent = String(s).padStart(2, '0');
-}
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-// 3. Three.js Aurora Noel Scene
+// 2. Three.js Aurora Noel Scene
 const sceneCtrl = createAuroraNoelScene(container, DEFAULT_PHOTOS, {
   onModeChange(mode, photoIndex) {
     statusDot.className = 'status-dot';
@@ -117,7 +84,7 @@ const sceneCtrl = createAuroraNoelScene(container, DEFAULT_PHOTOS, {
   },
 });
 
-// 4. Music Box Audio
+// 3. Music Box Audio
 const musicBox = createMusicBox();
 let userToggledMusic = false;
 let pendingUnlockCleanup = null;
@@ -168,7 +135,7 @@ btnMusic.addEventListener('click', async () => {
   showToast(isPlaying ? '♪ 正在播放圣诞音乐盒' : '已暂停音乐');
 });
 
-// 5. Photo Drawer & Upload
+// 4. Photo Drawer & Upload
 function renderThumbs() {
   const urls = sceneCtrl.getGallery().getPhotoUrls();
   photoThumbs.innerHTML = '';
@@ -211,7 +178,7 @@ inputPhotos.addEventListener('change', (e) => {
   e.target.value = '';
 });
 
-// 6. Scene Mode Buttons
+// 5. Scene Mode Buttons
 btnScatter.addEventListener('click', () => {
   sceneCtrl.toggleScatter();
 });
@@ -244,7 +211,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// 7. MediaPipe Hand Gesture Tracker
+// 6. MediaPipe Hand Gesture Tracker
 const handTracker = createHandTracker(gestureVideo, gestureCanvas, {
   onStatus(msg) {
     pipLabel.textContent = msg;

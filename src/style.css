@@ -101,49 +101,6 @@ body {
   margin-bottom: 10px;
 }
 
-/* Countdown Timer */
-.countdown {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: rgba(6, 16, 36, 0.38);
-  border: 1px solid rgba(155, 208, 255, 0.18);
-  backdrop-filter: blur(10px);
-  margin-bottom: 10px;
-}
-
-.cd-unit {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 28px;
-}
-
-.cd-num {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-variant-numeric: tabular-nums;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.1;
-  color: #fff6de;
-  text-shadow: 0 0 10px rgba(255, 224, 138, 0.45);
-}
-
-.cd-label {
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  color: rgba(165, 212, 255, 0.72);
-  margin-top: 2px;
-}
-
-.cd-sep {
-  color: rgba(255, 224, 138, 0.58);
-  font-size: 16px;
-  line-height: 1.15;
-}
-
 /* Static Greeting */
 .greeting-wrap {
   display: flex;
@@ -564,7 +521,6 @@ body {
     font-size: clamp(30px, 4vw, 40px);
     margin-bottom: 4px;
   }
-  .countdown { margin-bottom: 0; }
   .greeting-wrap,
   .hint-bar { display: none; }
   .control-rail {
