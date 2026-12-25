@@ -141,6 +141,101 @@ body {
   color: #ffffff;
 }
 
+/* ========================= Clickable Christmas Letter ========================= */
+.letter-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(760px, calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  color: #473522;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.56);
+}
+
+.letter-dialog::backdrop {
+  background: rgba(2, 8, 20, 0.76);
+  backdrop-filter: blur(8px);
+}
+
+.letter-paper {
+  position: relative;
+  padding: clamp(28px, 6vw, 48px);
+  background:
+    radial-gradient(ellipse at 10% 8%, rgba(255, 255, 255, 0.72), transparent 45%),
+    linear-gradient(145deg, #fff8e9, #f3e5c9);
+  border: 1px solid rgba(255, 239, 208, 0.8);
+  box-shadow: inset 0 0 42px rgba(151, 105, 53, 0.1);
+}
+
+.letter-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(111, 75, 42, 0.2);
+  border-radius: 50%;
+  color: #715538;
+  background: rgba(255, 255, 255, 0.5);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.letter-close:hover {
+  color: #8b2638;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.letter-close:focus-visible {
+  outline: 2px solid #a83242;
+  outline-offset: 3px;
+}
+
+.letter-eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: #a17a4f;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.letter-paper h2 {
+  margin-bottom: 24px;
+  color: #743b39;
+  font-family: 'Cormorant Garamond', 'Noto Sans SC', Georgia, serif;
+  font-size: clamp(24px, 5vw, 30px);
+  font-weight: 600;
+}
+
+.letter-body {
+  color: #514333;
+  font-size: 15px;
+  line-height: 2;
+  letter-spacing: 0.025em;
+  user-select: text;
+}
+
+.letter-body p + p {
+  margin-top: 14px;
+}
+
+.letter-signoff {
+  display: block;
+  margin-top: 26px;
+  color: #a83242;
+  font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+  font-size: 25px;
+  text-align: right;
+}
+
 /* ========================= Top-Right Webcam PiP ========================= */
 .gesture-pip {
   position: fixed;

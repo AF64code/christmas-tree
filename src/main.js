@@ -50,6 +50,13 @@ const pipLabel = document.getElementById('pip-label');
 const statusDot = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
 const toastEl = document.getElementById('toast');
+const letterDialog = document.getElementById('letter-dialog');
+const btnCloseLetter = document.getElementById('btn-close-letter');
+
+btnCloseLetter.addEventListener('click', () => letterDialog.close());
+letterDialog.addEventListener('click', (event) => {
+  if (event.target === letterDialog) letterDialog.close();
+});
 
 let toastTimer = null;
 function showToast(msg, duration = 2600) {
@@ -61,6 +68,9 @@ function showToast(msg, duration = 2600) {
 
 // 2. Three.js Aurora Noel Scene
 const sceneCtrl = createAuroraNoelScene(container, DEFAULT_PHOTOS, {
+  onLetterClick() {
+    if (!letterDialog.open) letterDialog.showModal();
+  },
   onModeChange(mode, photoIndex) {
     statusDot.className = 'status-dot';
     if (mode === 'assembled') {
@@ -207,6 +217,7 @@ window.addEventListener('keydown', (e) => {
   } else if (e.code === 'Escape') {
     photoDrawer.classList.add('hidden');
     btnPhotos.classList.remove('active');
+    if (letterDialog.open) letterDialog.close();
     if (sceneCtrl.getMode() === 'focus') sceneCtrl.setMode('scattered');
   }
 });

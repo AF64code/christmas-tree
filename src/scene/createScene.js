@@ -243,6 +243,11 @@ export function createAuroraNoelScene(container, initialPhotoUrls = [], callback
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
+      const letterHits = raycaster.intersectObjects(tree.getInteractiveMeshes(), false);
+      if (letterHits.length > 0) {
+        callbacks.onLetterClick?.();
+        return;
+      }
       const hits = raycaster.intersectObjects(gallery.getInteractiveMeshes(), false);
       if (hits.length > 0) {
         const clickedIdx = hits[0].object.userData.photoIndex;

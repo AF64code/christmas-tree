@@ -574,6 +574,59 @@ export function createChristmasTree(glowTex, sparkleTex) {
     ornaments.push({ mesh, home, scatter, baseScale: scale, phase: Math.random() * Math.PI * 2 });
   }
 
+  const letterCanvas = document.createElement('canvas');
+  letterCanvas.width = 512;
+  letterCanvas.height = 360;
+  const letterCtx = letterCanvas.getContext('2d');
+  letterCtx.fillStyle = '#f4dfbd';
+  letterCtx.fillRect(0, 0, letterCanvas.width, letterCanvas.height);
+  letterCtx.strokeStyle = '#c58b54';
+  letterCtx.lineWidth = 8;
+  letterCtx.strokeRect(12, 12, letterCanvas.width - 24, letterCanvas.height - 24);
+  letterCtx.fillStyle = '#fff4df';
+  letterCtx.beginPath();
+  letterCtx.moveTo(20, 24);
+  letterCtx.lineTo(256, 202);
+  letterCtx.lineTo(492, 24);
+  letterCtx.closePath();
+  letterCtx.fill();
+  letterCtx.strokeStyle = '#d0a16d';
+  letterCtx.lineWidth = 5;
+  letterCtx.beginPath();
+  letterCtx.moveTo(20, 336);
+  letterCtx.lineTo(190, 194);
+  letterCtx.moveTo(492, 336);
+  letterCtx.lineTo(322, 194);
+  letterCtx.stroke();
+  letterCtx.fillStyle = '#a83242';
+  letterCtx.beginPath();
+  letterCtx.arc(256, 228, 31, 0, Math.PI * 2);
+  letterCtx.fill();
+  letterCtx.fillStyle = '#fff0cf';
+  letterCtx.font = '30px serif';
+  letterCtx.textAlign = 'center';
+  letterCtx.textBaseline = 'middle';
+  letterCtx.fillText('✦', 256, 229);
+  const letterTexture = new THREE.CanvasTexture(letterCanvas);
+  letterTexture.colorSpace = THREE.SRGBColorSpace;
+
+  const letterMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.08, 0.76),
+    new THREE.MeshStandardMaterial({
+      map: letterTexture,
+      emissive: '#7b3f25',
+      emissiveIntensity: 0.18,
+      roughness: 0.72,
+      side: THREE.DoubleSide,
+    })
+  );
+  letterMesh.position.set(1.5, 0.45, 2.65);
+  letterMesh.rotation.y = 0.52;
+  letterMesh.userData.isLetter = true;
+  group.add(letterMesh);
+  const letterHome = letterMesh.position.clone();
+  const letterScatter = sampleGalaxyPoint(888, 4.5, 16.5);
+
   // Extra 4-point star sparkles nestled around the boughs & garland
   const spCount = 260;
   const spTree = new Float32Array(spCount * 3);
@@ -759,6 +812,9 @@ export function createChristmasTree(glowTex, sparkleTex) {
 
   return {
     group,
+    getInteractiveMeshes() {
+      return [letterMesh];
+    },
     update(time, dt, scatterAmount, introProgress = 1.0) {
       treeUniforms.uTime.value = time;
       treeUniforms.uScatter.value = scatterAmount;
@@ -817,6 +873,12 @@ export function createChristmasTree(glowTex, sparkleTex) {
           o.mesh.position.y += Math.sin(time * 1.3 + o.phase) * 0.32 * scatterAmount;
         }
       }
+
+      const letterReveal = THREE.MathUtils.smoothstep(introProgress, 0.55, 0.72);
+      letterMesh.visible = letterReveal > 0.02;
+      letterMesh.position.lerpVectors(letterHome, letterScatter, scatterAmount);
+      letterMesh.position.y += Math.sin(time * 1.2) * 0.06;
+      letterMesh.scale.setScalar(letterReveal);
 
       // Update gift boxes
       for (let i = 0; i < gifts.length; i++) {
